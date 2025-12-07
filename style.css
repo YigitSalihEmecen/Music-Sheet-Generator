@@ -87,8 +87,8 @@ body {
     display: flex;
     /* Horizontal layout */
     gap: 20px;
-    gap: 20px;
-    align-items: flex-end;
+    align-items: center;
+    /* Center items vertically */
     /* Align bottoms so input box matches buttons */
     /* Center items vertically */
     background: var(--panel-bg);
@@ -110,14 +110,19 @@ h1 {
     margin-bottom: 0;
     /* Remove bottom margin for flex row */
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    /* Horizontal layout */
+    align-items: center;
+    gap: 10px;
 }
 
 label {
     display: block;
-    font-size: 0.8rem;
-    margin-bottom: 6px;
+    font-size: 0.9rem;
+    /* Match buttons roughly */
+    margin-bottom: 0;
     color: #aaa;
+    white-space: nowrap;
 }
 
 input {
@@ -139,9 +144,7 @@ input:focus {
     border-color: var(--accent-color);
 }
 
-button#driver-btn {
-    /* ... implicit ... */
-}
+
 
 button#reset-btn {
     width: auto;
@@ -232,7 +235,7 @@ button#download-btn:hover {
     gap: 4px;
     /* Match matrix gap */
     margin-right: 30px;
-    padding-top: 34px;
+    padding-top: 54px;
     /* Offset for col labels height + gap */
     flex-shrink: 0;
 }
@@ -262,6 +265,8 @@ button#download-btn:hover {
     flex: 1 1 0;
     min-width: 0;
     position: relative;
+    padding: 20px;
+    /* Space for glow */
 }
 
 /* Custom Scrollbar */
@@ -331,6 +336,14 @@ button#download-btn:hover {
     border-bottom: 1px solid #444;
 }
 
+/* Separator */
+.separator {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 5px;
+}
+
 /* Matrix */
 #matrix-container {
     display: grid;
@@ -338,6 +351,8 @@ button#download-btn:hover {
     grid-template-rows: repeat(15, 30px);
     gap: 4px;
     white-space: nowrap;
+    position: relative;
+    /* Ensure bar positioning is relative to this */
 }
 
 .note-circle {
@@ -362,6 +377,16 @@ button#download-btn:hover {
     background-color: var(--circle-active);
     box-shadow: 0 0 10px var(--circle-active);
     border-color: var(--circle-active);
+}
+
+.note-circle.playing-flash {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 10px #ffffff, 0 0 20px var(--circle-active);
+    border-color: #fff;
+    transform: scale(1.15);
+    z-index: 100;
+    transition: none;
+    /* Instant on */
 }
 
 /* Arpeggiator Row */
@@ -430,6 +455,100 @@ button#download-btn:hover {
     z-index: 10;
 }
 
-.note-circle.active.dot-marker::before {
-    background-color: rgba(0, 0, 0, 0.4);
+/* Playback Overlay Line within Matrix Container */
+#playback-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+    /* Height of matrix */
+    background-color: #ff4444;
+    pointer-events: none;
+    display: none;
+    z-index: 50;
+    box-shadow: 0 0 8px #ff4444;
+    transition: left 0.1s linear;
+}
+
+/* Tempo Group */
+.tempo-group {
+    display: flex;
+    background: #1a1a1a;
+    border-radius: 20px;
+    /* Curved */
+    padding: 0;
+    border: 1px solid #444;
+    overflow: hidden;
+    height: 38px;
+    align-items: stretch;
+}
+
+.tempo-btn {
+    background: transparent;
+    border: none;
+    border-right: 1px solid #333;
+    /* Divider */
+    color: #ddd;
+    /* Much brighter */
+    padding: 0 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 0;
+    transition: all 0.2s;
+    flex: 1;
+    min-width: 40px;
+    white-space: nowrap;
+}
+
+.tempo-btn:last-child {
+    border-right: none;
+}
+
+.tempo-btn:hover:not(.active) {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tempo-btn.active {
+    background: var(--accent-color);
+    color: white;
+}
+
+/* Play/Stop Button in Controls */
+#play-stop-btn {
+    width: auto;
+    padding: 0 20px;
+    background-color: #00ff88;
+    color: #121212;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0;
+    height: 38px;
+    min-width: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+#play-stop-btn:hover {
+    background-color: #00cc6a;
+}
+
+#play-stop-btn.playing {
+    background-color: #ff4444;
+    color: white;
+}
+
+#download-btn,
+#reset-btn {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

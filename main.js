@@ -316,14 +316,189 @@ function animate() {
 animate();
 
 // Tab Logic
+// --- Audio Player Logic ---
+const playbackBar = document.getElementById('playback-bar'); // Now inside matrix-container
+const playStopBtn = document.getElementById('play-stop-btn');
+
+let audioCtx;
+let isPlaying = false;
+let currentColumn = 0;
+let tempo = 120;
+let scheduleInterval;
+let nextNoteTime = 0;
+const LOOKAHEAD = 25.0; // ms
+const SCHEDULE_AHEAD_TIME = 0.1; // s
+
+// Frequencies (C Major Scale, 15 notes)
+// Row 0 (Top) -> High Note? Or Low? 
+// Standard Music Box: High notes usually on right/top? Let's do C6 down to C4.
+// Array index 0 = Top Row.
+const NOTE_FREQS = [
+    1046.50, // C6
+    987.77,  // B5
+    880.00,  // A5
+    783.99,  // G5
+    698.46,  // F5
+    659.25,  // E5
+    587.33,  // D5
+    523.25,  // C5
+    493.88,  // B4
+    440.00,  // A4
+    392.00,  // G4
+    349.23,  // F4
+    329.63,  // E4
+    293.66,  // D4
+    261.63   // C4
+];
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playNote(freq, time) {
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    osc.type = 'sine'; // Can be 'triangle' for different timbre
+    osc.frequency.value = freq;
+
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    // Envelope
+    gainNode.gain.setValueAtTime(0, time);
+    gainNode.gain.linearRampToValueAtTime(0.3, time + 0.01); // Attack
+    gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.5); // Decay
+
+    osc.start(time);
+    osc.stop(time + 0.5);
+}
+
+function nextNote() {
+    const secondsPerBeat = 60.0 / tempo;
+    const secondsPerSubdivision = secondsPerBeat / 4; // 16th notes (4 cols/beat)
+
+    nextNoteTime += secondsPerSubdivision;
+    currentColumn++;
+
+    const xValue = parseInt(rowsInput.value) || 1;
+    const totalCols = xValue * 4;
+
+    if (currentColumn >= totalCols) {
+        currentColumn = 0; // Loop
+    }
+}
+
+function scheduleNotes() {
+    const xValue = parseInt(rowsInput.value) || 1;
+    const totalCols = xValue * 4;
+
+    while (nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD_TIME) {
+        // Play notes for currentColumn
+        // Find notes in this column
+        // activeNotes stores indices: row * totalCols + col
+
+        for (let row = 0; row < 15; row++) {
+            const index = row * totalCols + currentColumn;
+            if (activeNotes.has(index)) {
+                playNote(NOTE_FREQS[row], nextNoteTime);
+
+                // Visual Pulse (optional, might lag main threat)
+                // Better handled by requestAnimationFrame UI loop
+            }
+        }
+
+        nextNote();
+    }
+}
+
+let lastFlashedColumn = -1;
+function updatePlaybackBar() {
+    if (!isPlaying) {
+        if (playbackBar) playbackBar.style.display = 'none';
+        document.querySelectorAll('.note-circle.playing-flash').forEach(el => el.classList.remove('playing-flash'));
+        return;
+    }
+    requestAnimationFrame(updatePlaybackBar);
+
+    const x = currentColumn * 34;
+    if (playbackBar) {
+        playbackBar.style.display = 'block';
+        playbackBar.style.left = `${x}px`;
+    }
+
+    if (currentColumn !== lastFlashedColumn) {
+        document.querySelectorAll('.note-circle.playing-flash').forEach(el => el.classList.remove('playing-flash'));
+
+        const xValue = parseInt(rowsInput.value) || 1;
+        const totalCols = xValue * 4;
+
+        for (let row = 0; row < 15; row++) {
+            const index = row * totalCols + currentColumn;
+            if (activeNotes.has(index)) {
+                const el = document.querySelector(`.note-circle[data-index="${index}"]`);
+                if (el) el.classList.add('playing-flash');
+            }
+        }
+        lastFlashedColumn = currentColumn;
+    }
+}
+
+function playPattern() {
+    if (isPlaying) return;
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    isPlaying = true;
+    currentColumn = 0;
+    nextNoteTime = audioCtx.currentTime + 0.1;
+
+    playStopBtn.textContent = '■ Stop';
+    playStopBtn.classList.add('playing');
+
+    scheduleInterval = setInterval(scheduleNotes, LOOKAHEAD);
+    updatePlaybackBar();
+}
+
+function stopPlayback() {
+    isPlaying = false;
+    clearInterval(scheduleInterval);
+    playStopBtn.textContent = '▶ Play';
+    playStopBtn.classList.remove('playing');
+    if (playbackBar) playbackBar.style.display = 'none';
+}
+
+if (playStopBtn) {
+    playStopBtn.addEventListener('click', () => {
+        if (isPlaying) stopPlayback();
+        else playPattern();
+    });
+}
+
+document.querySelectorAll('.tempo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Update visual state
+        document.querySelectorAll('.tempo-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Update tempo
+        tempo = parseInt(btn.dataset.bpm);
+    });
+});
+
+// Update Tab Logic
 window.document.querySelectorAll('.tab-btn').forEach(btn => {
-    // ... same logic ...
     btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
+
         const tabId = btn.dataset.tab;
         document.getElementById(tabId).classList.add('active');
+
+        // Removed Play Tab logic. Just check 3D view.
         if (tabId === '3d-view') {
             updateGeometry();
             camera.aspect = window.innerWidth / window.innerHeight;

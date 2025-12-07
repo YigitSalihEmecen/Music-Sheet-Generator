@@ -1,0 +1,435 @@
+:root {
+    --bg-color: #121212;
+    --panel-bg: rgba(30, 30, 30, 0.95);
+    --text-color: #ffffff;
+    --accent-color: #646cff;
+    --accent-hover: #535bf2;
+    --input-bg: #2a2a2a;
+    --border-color: #444;
+    --circle-inactive: #333;
+    --circle-active: #00ff88;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Tabs */
+.tabs {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+    background: var(--panel-bg);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 0;
+    width: auto;
+    border-radius: 8px;
+}
+
+.tab-btn.active {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+#canvas-container {
+    width: 100%;
+    height: 100%;
+}
+
+/* Controls - Repositioned to Bottom Middle */
+.controls {
+    position: absolute;
+    bottom: 30px;
+    /* Moved to bottom */
+    left: 50%;
+    transform: translateX(-50%);
+    /* Centered */
+    width: auto;
+    /* User request: adjust accordingly. Shrink to fit content better. */
+    min-width: 0;
+    display: flex;
+    /* Horizontal layout */
+    gap: 20px;
+    gap: 20px;
+    align-items: flex-end;
+    /* Align bottoms so input box matches buttons */
+    /* Center items vertically */
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    /* Tighter padding */
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    z-index: 20;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+h1 {
+    display: none;
+    /* Hide title to save space, redundant with tabs */
+}
+
+.input-group {
+    margin-bottom: 0;
+    /* Remove bottom margin for flex row */
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    display: block;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+    color: #aaa;
+}
+
+input {
+    width: 120px;
+    padding: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    height: 38px;
+    /* Match button height explicitly */
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+button#driver-btn {
+    /* ... implicit ... */
+}
+
+button#reset-btn {
+    width: auto;
+    padding: 10px 24px;
+    background-color: #ff4444;
+    /* Red */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0;
+    height: 38px;
+    margin-right: 10px;
+    /* Space between buttons */
+}
+
+button#reset-btn:hover {
+    background-color: #cc0000;
+}
+
+button#download-btn {
+    width: auto;
+    padding: 10px 24px;
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0;
+    height: 38px;
+    /* Match input height roughly */
+}
+
+button#download-btn:hover {
+    background-color: var(--accent-hover);
+}
+
+/* Pattern Editor Layout */
+#pattern-editor {
+    display: none;
+    background-color: #1a1a1a;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    /* padding-top: 80px; Removed padding, using flex centering */
+    box-sizing: border-box;
+}
+
+#pattern-editor.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 100px;
+    /* Space for controls */
+    padding-top: 60px;
+    /* Space for tabs */
+}
+
+#editor-layout {
+    display: flex;
+    flex-direction: column;
+    /* Changed to column to stack scrollbar below */
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    /* Allow scrolling if matrix is tall */
+    position: relative;
+    padding: 20px;
+    align-items: flex-start;
+}
+
+/* Editor Wrapper to hold labels and scroll container side by side */
+#editor-wrapper {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Row Labels */
+#row-labels {
+    display: grid;
+    grid-template-rows: repeat(15, 30px);
+    gap: 4px;
+    /* Match matrix gap */
+    margin-right: 30px;
+    padding-top: 34px;
+    /* Offset for col labels height + gap */
+    flex-shrink: 0;
+}
+
+.row-label {
+    height: 30px;
+    line-height: 30px;
+    text-align: right;
+    color: #888;
+    font-size: 0.9rem;
+    font-weight: bold;
+    font-family: monospace;
+}
+
+/* Scroll Container */
+#scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Hide Scrollbar */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE 10+ */
+    display: flex;
+    flex-direction: column;
+    /* Flex grow with 0 basis ensures it shrinks/scrolls properly */
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+}
+
+/* Custom Scrollbar */
+#custom-scrollbar {
+    width: calc(100% - 45px);
+    /* Full width minus row labels width approx */
+    height: 16px;
+    /* Big scrollbar */
+    background: #2a2a2a;
+    border-radius: 8px;
+    margin-top: 10px;
+    margin-left: 45px;
+    /* Alignment with matrix */
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+}
+
+#scrollbar-thumb {
+    height: 100%;
+    background: var(--accent-color);
+    border-radius: 8px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: grab;
+    width: 100px;
+    /* Initial width, updated by JS */
+    transition: background-color 0.2s;
+}
+
+#scrollbar-thumb:hover {
+    background: var(--accent-hover);
+}
+
+#scrollbar-thumb:active {
+    cursor: grabbing;
+    background: #fff;
+}
+
+#scroll-container::-webkit-scrollbar {
+    display: none;
+    /* Chrome/Safari */
+}
+
+/* Column Labels */
+#col-labels {
+    height: 30px;
+    display: flex;
+    /* We will use absolute positioning or accurate width divs? Grid is safer */
+    /* Needs to match matrix-container columns */
+    display: grid;
+    /* grid-template-columns set by JS matching matrix */
+    white-space: nowrap;
+    margin-bottom: 4px;
+    gap: 4px;
+    /* Match matrix gap */
+}
+
+.col-group-label {
+    /* Spanning 4 columns */
+    grid-column: span 4;
+    text-align: center;
+    color: #888;
+    font-size: 0.9rem;
+    font-weight: bold;
+    border-bottom: 1px solid #444;
+}
+
+/* Matrix */
+#matrix-container {
+    display: grid;
+    /* Grid template cols set by JS */
+    grid-template-rows: repeat(15, 30px);
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.note-circle {
+    width: 30px;
+    height: 30px;
+    background-color: var(--circle-inactive);
+    border-radius: 50% !important;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+    border: 1px solid #444;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.note-circle:hover {
+    transform: scale(1.1);
+    border-color: #666;
+    z-index: 5;
+}
+
+.note-circle.active {
+    background-color: var(--circle-active);
+    box-shadow: 0 0 10px var(--circle-active);
+    border-color: var(--circle-active);
+}
+
+/* Arpeggiator Row */
+#arp-container {
+    display: grid;
+    /* Columns set by JS */
+    height: 30px;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.arp-cell {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.arp-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: none;
+    background-color: #444;
+    color: #888;
+    font-size: 0.7rem;
+    cursor: pointer;
+    display: none;
+    /* Hidden by default */
+    align-items: center;
+    justify-content: center;
+}
+
+.arp-btn.visible {
+    display: flex;
+}
+
+.arp-btn.active {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.arp-btn:hover {
+    background-color: #555;
+}
+
+.arp-btn.active:hover {
+    background-color: var(--accent-hover);
+}
+
+
+
+/* Dot Marker (First Circle) */
+.note-circle.dot-marker::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.note-circle.active.dot-marker::before {
+    background-color: rgba(0, 0, 0, 0.4);
+}

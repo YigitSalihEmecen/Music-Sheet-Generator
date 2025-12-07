@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Sheet Generator</title>
+    <link rel="stylesheet" href="style.css?v=11">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <!-- Tab Navigation -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="pattern-editor">Pattern Editor</button>
+        <button class="tab-btn" data-tab="3d-view">3D View</button>
+    </div>
+
+    <!-- Tab Content: 3D View -->
+    <div id="3d-view" class="tab-content">
+        <div id="canvas-container"></div>
+    </div>
+
+    <!-- Tab Content: Pattern Editor -->
+    <div id="pattern-editor" class="tab-content active">
+        <div id="editor-layout">
+            <div id="editor-wrapper">
+                <div id="row-labels"></div>
+                <div id="scroll-container">
+                    <div id="col-labels"></div>
+                    <div id="matrix-container"></div>
+                </div>
+            </div>
+            <!-- Custom Scrollbar -->
+            <div id="custom-scrollbar">
+                <div id="scrollbar-thumb"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="rows">Length</label>
+            <input type="number" id="rows" value="4" min="1">
+        </div>
+        <button id="download-btn">Download STL</button>
+        <button id="reset-btn">Reset Pattern</button>
+    </div>
+
+    <script type="module" src="main.js?v=12"></script>
+</body>
+
+</html>
